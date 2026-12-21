@@ -13,7 +13,7 @@
 /* ---------- STEP 1: COMPANY DETAILS ---------- */
 const CONFIG = {
   companyName: "CEMENTUM",
-siteUrl: "https://cementumeco.com/"
+siteUrl: "https://cementumeco.com/",
   logo: "",                              // e.g. "images/cementum-logo.png". Empty = text wordmark
   phone: "+91 91874 57190",              // CHECK before launch
   whatsapp: "919187457190",              // CHECK: country code + number, digits only
