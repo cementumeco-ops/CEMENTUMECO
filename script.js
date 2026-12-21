@@ -20,7 +20,7 @@ const CONFIG = {
   email: "cementumeco@gmail.com",        // CHECK before launch
   officeAddress: "",
   factoryAddress: "",
-  youtube: "", instagram: "", facebook: "",
+  youtube: "https://www.youtube.com/@CEMENTUMECO"", instagram: "https://www.instagram.com/cementumeco/", facebook: "https://www.facebook.com/profile.php?id=61597084996285",
 
   // Where enquiry forms are delivered (Formspree, your own PHP page, etc.).
   // Empty = visitors send the enquiry themselves by WhatsApp or email.
@@ -28,7 +28,7 @@ const CONFIG = {
   googleAnalyticsId: "",                 // e.g. "G-XXXXXXX"
 
   // true = show "to be added" markers while you build. Set to false at launch.
-  showPlaceholders: true,
+  showPlaceholders: false,
 
   // PDF files. Empty = the button becomes "Request by enquiry".
   files: {
