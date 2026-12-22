@@ -27,7 +27,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -39,6 +39,89 @@
 <script type="application/ld+json" id="crumb-ld"></script>
 </head>
 <body>
+<!-- CEMENTUM INTRO START: plays once per visit, then the logo glides into the header -->
+<style>
+#intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,3.4vmin,38px);padding:20px;overflow:hidden;touch-action:none;cursor:default;-webkit-user-select:none;user-select:none}
+#intro .intro-bg{position:absolute;inset:0;background:#f5f2eb}
+#intro svg{position:relative;flex:none;height:clamp(96px,24vmin,190px);width:auto;overflow:visible;transform-origin:0 0;will-change:transform}
+#intro path{fill:none;stroke:#1E4D3A;stroke-width:6.5;stroke-linecap:round;stroke-dasharray:1 1.2;opacity:0}
+#intro .intro-word{position:relative;flex:none;font:600 clamp(24px,8.4vw,64px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.1em;margin-right:-.1em;color:#123B2A;white-space:pre;transform-origin:0 0;will-change:transform}
+#intro .intro-word span{display:inline-block;white-space:pre;opacity:0;will-change:transform,opacity}
+</style>
+<script>
+(function(){
+  var KEY="cementum-intro", HOLD=650;            // HOLD: pause on the finished logo, in milliseconds
+  try{ if(sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY,"1"); }catch(e){}
+  if(!document.body.animate) return;
+  var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var OUT="cubic-bezier(.16,1,.3,1)", DRAW="cubic-bezier(.65,0,.15,1)", GLIDE="cubic-bezier(.7,0,.15,1)";
+  var box=document.createElement("div"), runs=[], leaving=false, headLogo=null;
+  box.id="intro"; box.setAttribute("aria-hidden","true");
+  box.innerHTML='<div class="intro-bg"></div><svg viewBox="16 16 76 88"><path pathLength="1" d="M88.8 31.2A40.75 40.75 0 1 0 88.8 88.8"/><path pathLength="1" d="M80.3 39.7A28.75 28.75 0 1 0 80.3 80.3"/><path pathLength="1" d="M71.8 48.2A16.75 16.75 0 1 0 71.8 71.8"/></svg><div class="intro-word">'+
+    "CEMENTUM ECO".split("").map(function(c){ return "<span>"+c+"</span>"; }).join("")+"</div>";
+  document.body.appendChild(box);
+  var bg=box.querySelector(".intro-bg"), mark=box.querySelector("svg"), word=box.querySelector(".intro-word");
+  function each(sel,fn){ [].forEach.call(box.querySelectorAll(sel),fn); }
+  function play(el,frames,o){ o.fill="both"; var a=el.animate(frames,o); runs.push(a); return a; }
+  function remove(){ if(headLogo) headLogo.style.visibility=""; if(box.parentNode) box.remove(); removeEventListener("keydown",skip); }
+
+  // Page behind stays still while the intro plays. A tap, scroll or key skips ahead.
+  function skip(){ HOLD=0; runs.forEach(function(a){ if(a.updatePlaybackRate) a.updatePlaybackRate(3); }); }
+  box.addEventListener("wheel",function(e){ e.preventDefault(); skip(); },{passive:false});
+  box.addEventListener("pointerdown",skip);
+  addEventListener("keydown",skip);
+  setTimeout(remove,9000);                       // safety net: the site can never stay covered
+
+  // 1. The three curves draw themselves, from the outside in
+  each("path",function(p,i){
+    if(calm){ p.style.opacity=1; return; }
+    play(p,[{opacity:0},{opacity:1}],{duration:160,delay:80+i*130,easing:"linear"});
+    play(p,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1250,delay:80+i*130,easing:DRAW});
+  });
+
+  // 2. The name rises in, letter by letter
+  var font=document.fonts&&document.fonts.load?document.fonts.load('600 40px "Cormorant Garamond"').catch(function(){}):Promise.resolve();
+  Promise.race([font,wait(900)]).then(function(){
+    each(".intro-word span",function(s,i){
+      if(calm){ s.style.opacity=1; return; }
+      play(s,[{opacity:0,transform:"translateY(.55em)",filter:"blur(8px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],{duration:1100,delay:Math.max(0,620-performance.now()+began)+i*38,easing:OUT});
+    });
+    return Promise.all(runs.map(function(a){ return a.finished; }));
+  }).then(function(){ return wait(calm?900:HOLD); }).then(ready).then(leave).catch(remove);
+
+  var began=performance.now();
+  function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  function ready(){ return new Promise(function(r){ if(document.readyState!=="loading") r(); else document.addEventListener("DOMContentLoaded",function(){ setTimeout(r,60); }); }); }
+  function textBox(el){ var r=document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); }
+
+  // 3. The logo glides into its place in the header while the page appears
+  function leave(){
+    if(leaving) return; leaving=true; box.style.pointerEvents="none";
+    var logo=document.querySelector("header .logo"), hm=logo&&logo.querySelector(".mark"), ht=logo&&logo.lastChild;
+    if(calm||!hm||!ht||ht.nodeType!==3){ box.animate([{opacity:1},{opacity:0}],{duration:500,easing:"ease",fill:"both"}).onfinish=remove; return; }
+    var a=mark.getBoundingClientRect(), b=hm.getBoundingClientRect(), c=word.querySelector("span").getBoundingClientRect(), d=textBox(ht), T=1100;
+    headLogo=logo; logo.style.visibility="hidden";
+    var k=b.height/a.height, w=parseFloat(getComputedStyle(logo).fontSize)/parseFloat(getComputedStyle(word).fontSize);
+    var sp=parseFloat(getComputedStyle(logo).letterSpacing)/parseFloat(getComputedStyle(logo).fontSize)||0;
+    mark.animate([{transform:"none"},{transform:"translate("+(b.left-a.left)+"px,"+(b.top-a.top)+"px) scale("+k+")"}],{duration:T,easing:GLIDE,fill:"both"});
+    // each letter also closes up to the header's spacing as it travels
+    var fs=parseFloat(getComputedStyle(word).fontSize);
+    each(".intro-word span",function(s,i){ s.animate([{transform:"none"},{transform:"translateX("+(i*(sp-.1)*fs)+"px)"}],{duration:T,delay:70,easing:GLIDE,fill:"both"}); });
+    var fly=word.animate([{transform:"none"},{transform:"translate("+(d.left-c.left)+"px,"+(d.top+d.height/2-c.height*w/2-c.top)+"px) scale("+w+")"}],{duration:T,delay:70,easing:GLIDE,fill:"both"});
+    bg.animate([{opacity:1},{opacity:0}],{duration:850,delay:680,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"});
+    // the home page picture settles and its text lifts in
+    var pic=document.querySelector(".hero-s.on"), txt=document.querySelectorAll(".hero-t>*");
+    if(pic&&pic.offsetWidth) pic.animate([{transform:"scale(1.08)"},{transform:"none"}],{duration:2200,delay:600,easing:OUT,fill:"backwards"});
+    [].forEach.call(txt,function(t,i){ t.animate([{opacity:0,transform:"translateY(28px)"},{opacity:1,transform:"none"}],{duration:1200,delay:950+i*110,easing:OUT,fill:"backwards"}); });
+    fly.onfinish=function(){
+      logo.style.visibility="";
+      setTimeout(function(){ [mark,word].forEach(function(x){ x.animate([{opacity:1},{opacity:0}],{duration:160,fill:"both"}); }); },60);
+      setTimeout(remove,420);
+    };
+  }
+})();
+</script>
+<!-- CEMENTUM INTRO END -->
 <a class="skip" href="#main">Skip to content</a>
 
 <header>
@@ -434,33 +517,5 @@ document.addEventListener('dragstart', function(e) {
 </script>
 
 <!-- CEMENTUM IMAGE PROTECTION END -->
-<!-- INTRO GIF -->
-<script>
-(function(){
-  var GIF="images/intro.gif", TIME=3000, BG="#f5f2eb", KEY="cementum-intro";
-  try{ if(sessionStorage.getItem(KEY)) return; }catch(e){}
-  var box=document.createElement("div"), img=new Image(), done=false;
-  box.style.cssText="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:"+BG+";transition:opacity .8s cubic-bezier(.22,1,.36,1)";
-  img.alt="CEMENTUM";
-  img.style.cssText="width:100%;height:min(100%,400px);object-fit:cover";
-  document.body.appendChild(box);
-  document.documentElement.style.overflow="hidden";
-  function close(){
-    if(done) return; done=true;
-    box.style.opacity="0"; box.style.pointerEvents="none";
-    document.documentElement.style.overflow="";
-    setTimeout(function(){ box.remove(); },850);
-  }
-  var wait=setTimeout(close,4000);
-  img.onload=function(){
-    if(done) return;
-    clearTimeout(wait); box.appendChild(img);
-    try{ sessionStorage.setItem(KEY,"1"); }catch(e){}
-    setTimeout(close,TIME);
-  };
-  img.onerror=close;
-  img.src=GIF;
-})();
-</script>
 </body>
 </html>
