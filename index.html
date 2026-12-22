@@ -39,7 +39,9 @@
 <script type="application/ld+json" id="crumb-ld"></script>
 </head>
 <body>
-<!-- CEMENTUM INTRO START: plays once per visit, then the logo glides into the header -->
+<!-- CEMENTUM INTRO START: plays once on entering the site (any page), not again while the site is open.
+     Close the site or browser and open it again: it plays again. -->
+<!-- After the intro the logo glides into the header -->
 <style>
 #intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,3.4vmin,38px);padding:20px;overflow:hidden;touch-action:none;cursor:default;-webkit-user-select:none;user-select:none}
 #intro .intro-bg{position:absolute;inset:0;background:#f5f2eb}
@@ -51,8 +53,17 @@
 <script>
 (function(){
   var KEY="cementum-intro", HOLD=650;            // HOLD: pause on the finished logo, in milliseconds
-  try{ if(sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY,"1"); }catch(e){}
-  if(!document.body.animate) return;
+  var AWAY=30*60*1000, seen=0;                   // AWAY: a tab reopened after 30 minutes counts as a new visit
+  function stamp(){ try{ sessionStorage.setItem(KEY,String(Date.now())); }catch(e){} }
+  try{ seen=+sessionStorage.getItem(KEY)||0; }catch(e){}
+  stamp(); addEventListener("pagehide",stamp); document.addEventListener("visibilitychange",stamp);
+  // Is the site already open in another tab? The browser clears this by itself when the site is closed.
+  var locks=navigator.locks, open=locks&&locks.query?locks.query().then(function(q){
+    var on=q.held.some(function(l){ return l.name===KEY; });
+    locks.request(KEY,{mode:"shared"},function(){ return new Promise(function(){}); }).catch(function(){});
+    return on;
+  }).catch(function(){ return false; }):Promise.resolve(false);
+  if(Date.now()-seen<AWAY||!document.body.animate) return;
   var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   var OUT="cubic-bezier(.16,1,.3,1)", DRAW="cubic-bezier(.65,0,.15,1)", GLIDE="cubic-bezier(.7,0,.15,1)";
   var box=document.createElement("div"), runs=[], leaving=false, headLogo=null;
@@ -72,6 +83,11 @@
   addEventListener("keydown",skip);
   setTimeout(remove,9000);                       // safety net: the site can never stay covered
 
+  var began=0;
+  open.then(function(on){ if(on) remove(); else begin(); });
+
+  function begin(){
+  began=performance.now();
   // 1. The three curves draw themselves, from the outside in
   each("path",function(p,i){
     if(calm){ p.style.opacity=1; return; }
@@ -88,8 +104,8 @@
     });
     return Promise.all(runs.map(function(a){ return a.finished; }));
   }).then(function(){ return wait(calm?900:HOLD); }).then(ready).then(leave).catch(remove);
+  }
 
-  var began=performance.now();
   function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
   function ready(){ return new Promise(function(r){ if(document.readyState!=="loading") r(); else document.addEventListener("DOMContentLoaded",function(){ setTimeout(r,60); }); }); }
   function textBox(el){ var r=document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); }
