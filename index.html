@@ -408,5 +408,31 @@
 <dialog id="zoom" aria-label="Enlarged view"><div class="zoom-in"></div><p><span class="zoom-cap"></span><button type="button" class="txt" data-close>Close</button></p></dialog>
 
 <script src="script.js" defer></script>
+  
+<!-- CEMENTUM IMAGE PROTECTION START -->
+
+<style>
+img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+</style>
+
+<script>
+document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+});
+
+document.addEventListener('dragstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+    }
+});
+</script>
+
+<!-- CEMENTUM IMAGE PROTECTION END -->
+
 </body>
 </html>
