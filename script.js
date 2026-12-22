@@ -508,7 +508,7 @@ function go(){
   if (r.name === "shortlist") renderShortlist(); if (r.name === "compare") renderCompare();
   hydrate(page); $$("header nav a").forEach(a => a.getAttribute("href") === "#/" + (r.name === "home" ? "" : r.name) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   menu(false); $$("dialog[open]").forEach(d => d.close()); counts();
-  scrollTo(0, 0); if (!first) $("h1", page)?.focus({ preventScroll:true }); first = false;
+  scrollTo({ top:0, behavior:"instant" }); if (!first) $("h1", page)?.focus({ preventScroll:true }); first = false;
   if (window.gtag) gtag("event", "page_view", { page_title:title, page_location:location.href });
 }
 
@@ -541,3 +541,54 @@ function start(){
   addEventListener("hashchange", go); go();
 }
 start();
+
+
+/* ---------- Smooth premium animations ---------- */
+(() => {
+  if (reduceMotion || !("IntersectionObserver" in window) || !document.body.animate) return;
+  const EASE = "cubic-bezier(.22,1,.36,1)";
+  const css = document.createElement("style");
+  css.textContent = `
+    .pcard .art{overflow:hidden;transition:transform .7s ${EASE},box-shadow .7s ${EASE}}
+    .pcard .art img{transition:opacity .9s ${EASE},transform 1.2s ${EASE}}
+    @media (hover:hover){
+      .pcard:hover .art{transform:translateY(-6px);box-shadow:0 2px 4px #1b1d1c30,0 28px 40px -18px #1b1d1c80}
+      .pcard:hover .art img{transform:scale(1.045)}
+    }
+    .btn,.filters button{transition:transform .4s ${EASE},background-color .4s,color .4s,border-color .4s}
+    .btn:active,.filters button:active{transform:scale(.96)}
+  `;
+  document.head.append(css);
+
+  // Sections and cards rise in gently as they are scrolled into view
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(entries => {
+    let n = 0;
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      io.unobserve(target);
+      const a = target.animate([{ opacity:0, translate:"0 32px" }, { opacity:1, translate:"0 0" }],
+        { duration:1000, delay:Math.min(n++, 5) * 80, easing:EASE, fill:"backwards" });
+      target.style.opacity = "";
+      a.onfinish = () => a.cancel();
+    });
+  }, { rootMargin:"0px 0px -40px 0px" });
+  const scan = () => $$("[data-page]:not([hidden]) h2, [data-page]:not([hidden]) .pcard, [data-page]:not([hidden]) figure, [data-page]:not([hidden]) [data-making]").forEach(el => {
+    if (seen.has(el) || !el.offsetParent) return;
+    seen.add(el);
+    if (el.getBoundingClientRect().top < innerHeight) return; // already on screen, no flicker
+    el.style.opacity = "0"; io.observe(el);
+  });
+
+  // Soft fade when moving between pages
+  const enter = () => {
+    const page = $("[data-page]:not([hidden])");
+    if (page) page.animate([{ opacity:0, translate:"0 18px" }, { opacity:1, translate:"0 0" }], { duration:700, easing:EASE });
+    requestAnimationFrame(scan);
+  };
+  addEventListener("hashchange", () => { if (!location.hash || location.hash.startsWith("#/")) enter(); });
+  let raf = 0;
+  new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; scan(); }); })
+    .observe(document.body, { childList:true, subtree:true });
+  scan();
+})();
