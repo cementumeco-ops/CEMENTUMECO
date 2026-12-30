@@ -228,3 +228,65 @@ dialog{border:0;padding:0;background:var(--ivory);color:inherit;max-width:none;m
 .cm-perf .x{stroke:#fff;stroke-width:6}
 @media (max-width:1024px){.cm-perf ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.cm-perf ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+<!-- Paste this directly BELOW your six-icon durability section -->
+<style>
+  .vision99 {
+    box-sizing: border-box;
+    text-align: center;
+    padding: 72px 20px;
+    background: #ffffff;
+    color: #123c2f;
+  }
+  .vision99 h2 {
+    margin: 0;
+    color: #123c2f;
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .vision99 .years {
+    display: block;
+    width: fit-content;
+    margin: 12px auto 0;
+    padding: 0 .08em;
+    font-size: clamp(60px, 11vw, 132px);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #9a7416;
+    background: linear-gradient(110deg, #8a6410 35%, #e6c566 50%, #8a6410 65%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 0 rgba(84, 59, 4, .25)) drop-shadow(0 10px 12px rgba(0, 0, 0, .15));
+    animation: shine99 4s linear infinite, float99 4s ease-in-out infinite;
+  }
+  .vision99 .line {
+    width: 96px;
+    height: 3px;
+    margin: 20px auto;
+    background: #b8860b;
+    animation: line99 4s ease-in-out infinite;
+  }
+  .vision99 p {
+    margin: 0;
+    color: #41554d;
+    font-size: clamp(17px, 2vw, 21px);
+    line-height: 1.6;
+  }
+  @keyframes shine99 {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+  }
+  @keyframes float99 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes line99 {
+    0%, 100% { width: 96px; }
+    50% { width: 220px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vision99 .years, .vision99 .line { animation: none; }
+  }
+</style>
