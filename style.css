@@ -305,3 +305,23 @@ dialog{border:0;padding:0;background:var(--ivory);color:inherit;max-width:none;m
     .vision99 .years, .vision99 .line { animation: none; }
   }
 </style>
+<style>
+  section.vision99 {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  section.vision99 h2,
+  section.vision99 p {
+    display: block !important;
+    position: static !important;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    text-align: center !important;
+  }
+</style>
