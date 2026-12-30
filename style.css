@@ -224,7 +224,7 @@ dialog{border:0;padding:0;background:var(--ivory);color:inherit;max-width:none;m
 .cm-perf li::before{content:none}
 .cm-perf svg{display:block;width:clamp(96px,10vw,128px);max-width:100%;height:auto;margin:0 auto 16px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .cm-perf .ring{fill:#123B2A;stroke:#C9A45C;stroke-width:3}
-.cm-perf .badge{fill:#D50000;stroke:#fff;stroke-width:3}
+.cm-perf .badge{fill:#7B4A24;stroke:#fff;stroke-width:3}
 .cm-perf .x{stroke:#fff;stroke-width:6}
 @media (max-width:1024px){.cm-perf ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.cm-perf ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
